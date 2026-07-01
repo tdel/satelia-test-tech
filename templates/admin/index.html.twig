@@ -1,0 +1,24 @@
+<style>
+    table, th, td {
+        border: 1px solid;
+    }
+</style>
+
+<table>
+    <thead>
+        <tr>
+            <th>Animal name</th>
+            <th>Count</th>
+            <th>Average Score</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for line in result %}
+        <tr>
+            <td>{{ line.animalName }}</td>
+            <td>{{ line.count }}</td>
+            <td>{{ line.avgScore }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>

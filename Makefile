@@ -14,9 +14,10 @@ init: ## Full rebuild && doctrine:database drop + migrate
 	$(PHP_DOCKER_COMPOSE_EXEC) rm -rf var/db
 	$(PHP_DOCKER_COMPOSE_EXEC) mkdir var/db
 	$(PHP_DOCKER_COMPOSE_EXEC) sqlite3 var/db/satelia.db ""
+	$(PHP_DOCKER_COMPOSE_EXEC) chmod 777 -R var/db
 	$(MAKE) composer install
-	$(PHP_DOCKER_COMPOSE_EXEC) bin/console doctrine:database:drop --force --if-exists
-	##$(PHP_DOCKER_COMPOSE_EXEC) bin/console doctrine:database:create
+	$(PHP_DOCKER_COMPOSE_EXEC) bin/console doctrine:schema:drop
+	$(PHP_DOCKER_COMPOSE_EXEC) bin/console doctrine:schema:create
 	##$(PHP_DOCKER_COMPOSE_EXEC) bin/console doctrine:migration:migrate --no-interaction
 	##$(PHP_DOCKER_COMPOSE_EXEC) bin/console doctrine:fixtures:load --no-interaction
 
@@ -40,8 +41,11 @@ console: ## Run Symfony console eg: make console "ca:c"
 	$(PHP_DOCKER_COMPOSE_EXEC) bin/console $(filter-out $@,$(MAKECMDGOALS))
 
 test: ## Execute tests
-	$(PHP_DOCKER_COMPOSE_EXEC) bin/console doctrine:migration:migrate --no-interaction --env=test
-	$(PHP_DOCKER_COMPOSE_EXEC) vendor/bin/phpunit $(filter-out $@,$(MAKECMDGOALS))
+	$(PHP_DOCKER_COMPOSE_EXEC) rm -f var/db/satelia-test.db
+	$(PHP_DOCKER_COMPOSE_EXEC) sqlite3 var/db/satelia-test.db ""
+	$(PHP_DOCKER_COMPOSE_EXEC) chmod 777 -R var/db/satelia-test.db
+	$(PHP_DOCKER_COMPOSE_EXEC) bin/console doctrine:schema:create --env=test
+	$(PHP_DOCKER_COMPOSE_EXEC) bin/phpunit $(filter-out $@,$(MAKECMDGOALS))
 %:
 	@:
 
