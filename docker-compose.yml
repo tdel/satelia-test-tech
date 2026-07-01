@@ -1,0 +1,19 @@
+services:
+  nginx:
+    image: nginx:alpine
+    working_dir: /var/www/satelia
+    volumes:
+      - ./:/var/www/satelia
+      - ./docker/nginx/nginx.conf:/etc/nginx/conf.d/default.conf
+    ports:
+      - "9991:80"
+    depends_on:
+      - php
+
+  php:
+    build: docker/php
+    working_dir: /var/www/satelia
+    volumes:
+      - ./:/var/www/satelia
+      - ./docker/php/xdebug.ini:/usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini
+      - ./docker/php/php.ini:/usr/local/etc/php/php.ini
