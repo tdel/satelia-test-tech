@@ -1,0 +1,31 @@
+<style>
+    .success {
+        background-color:darkgreen;
+        border: 1px solid greenyellow;
+        color:white;
+        padding:5px;
+        margin-bottom:10px;
+    }
+
+    .error {
+        background-color:darkred;
+        border: 1px solid indianred;
+        color:black;
+        padding:5px;
+        margin-bottom:10px;
+    }
+</style>
+
+{% if app.session.flashbag.peekAll|length > 0 %}
+    {% for type, messages in app.session.flashbag.all %}
+        {% for message in messages %}
+            <div class="{{ type ? type : '' }}">
+                {{ message|trans({}, domain|default('messages')) }}
+            </div>
+        {% endfor %}
+    {% endfor %}
+{% endif %}
+
+{% block content %}
+
+{% endblock %}

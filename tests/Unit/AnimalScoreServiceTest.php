@@ -50,35 +50,6 @@ class AnimalScoreServiceTest extends KernelTestCase
         $this->assertIsObject($animalScore);
     }
 
-    public function testScoreShouldBeUpdated()
-    {
-        self::bootKernel();
-        $container = static::getContainer();
-
-        $animalScoreService = $container->get(AnimalScoreService::class);
-
-        $username = $this->randomString(10);
-        $animalname = $this->randomString(10);
-
-        $dto = new AnimalScoreDTO();
-        $dto->animalname = $animalname;
-        $dto->username = $username;
-        $dto->score = AnimalScore::SCORE_MAX - 10;
-
-        $animalScore = $animalScoreService->save($dto);
-        $this->assertIsObject($animalScore);
-
-        $dto2 = new AnimalScoreDTO();
-        $dto2->animalname = $animalname;
-        $dto2->username = $username;
-        $dto2->score = AnimalScore::SCORE_MIN + 10;
-
-        $animalScore2 = $animalScoreService->save($dto2);
-        $this->assertIsObject($animalScore2);
-
-        $this->assertEquals($animalScore, $animalScore2);
-    }
-
 
     public function testListAllShouldReturnAnArrayGroupedByAnimalNameOrderedByAvgScore()
     {
@@ -116,6 +87,63 @@ class AnimalScoreServiceTest extends KernelTestCase
                 $this->assertEquals($avgScore, $line->avgScore);
             }
         }
+    }
+
+
+    public function testLatestScoreCantBeUnselectedAsFavorite()
+    {
+        self::bootKernel();
+        $container = static::getContainer();
+
+        $animalScoreService = $container->get(AnimalScoreService::class);
+
+        $dto1 = new AnimalScoreDTO();
+        $dto1->animalname = $this->randomString(10);
+        $dto1->username = $this->randomString(10);
+        $dto1->score = AnimalScore::SCORE_MAX;
+
+        $animalScore = $animalScoreService->save($dto1);
+
+        $this->expectException(\RuntimeException::class);
+        $animalScoreService->setScoreAsUnselected($animalScore->username, $animalScore->id->__toString());
+    }
+
+    public function testScoresCantBeSelectedAsFavoriteIfHigherThanMaxValue()
+    {
+        self::bootKernel();
+        $container = static::getContainer();
+
+        $animalScoreService = $container->get(AnimalScoreService::class);
+
+        $username = $this->randomString(10);
+
+        $dto1 = new AnimalScoreDTO();
+        $dto1->animalname = $this->randomString(10);
+        $dto1->username = $username;
+        $dto1->score = AnimalScore::SCORE_MAX;
+
+        $animalScore1 = $animalScoreService->save($dto1);
+
+        $dto2 = new AnimalScoreDTO();
+        $dto2->animalname = $this->randomString(10);
+        $dto2->username = $username;
+        $dto2->score = AnimalScore::SCORE_MAX;
+        $animalScoreService->save($dto2);
+
+        $dto3 = new AnimalScoreDTO();
+        $dto3->animalname = $this->randomString(10);
+        $dto3->username = $username;
+        $dto3->score = AnimalScore::SCORE_MAX;
+        $animalScoreService->save($dto3);
+
+        $dto4 = new AnimalScoreDTO();
+        $dto4->animalname = $this->randomString(10);
+        $dto4->username = $username;
+        $dto4->score = AnimalScore::SCORE_MAX;
+        $animalScoreService->save($dto4);
+
+        $this->expectException(\RuntimeException::class);
+        $animalScoreService->setScoreAsSelected($animalScore1->username, $animalScore1->id->__toString());
     }
 
     private function randomString(int $n): string

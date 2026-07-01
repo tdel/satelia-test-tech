@@ -12,14 +12,14 @@ use Ramsey\Uuid\UuidInterface;
 class AnimalScore
 {
 
-    public const SCORE_MIN = 0;
-    public const SCORE_MAX = 100;
+    public const int SCORE_MIN = 0;
+    public const int SCORE_MAX = 100;
 
     #[ORM\Id]
     #[ORM\Column(type: 'uuid', unique: true)]
     private(set) UuidInterface $id;
 
-    #[ORM\Column(type: 'string', unique: true)]
+    #[ORM\Column(type: 'string')]
     private(set) ?string $username = null;
 
     #[ORM\Column(type: 'string')]
@@ -28,9 +28,13 @@ class AnimalScore
     #[ORM\Column(type: 'integer')]
     private(set) int $score;
 
+    #[ORM\Column(type: 'boolean')]
+    private(set) bool $selected;
+
     public function __construct()
     {
         $this->id = Uuid::uuid7();
+        $this->selected = true;
     }
 
 
@@ -56,6 +60,16 @@ class AnimalScore
         return $this;
     }
 
+    public function unSelect(): self
+    {
+        $this->selected = false;
+        return $this;
+    }
 
+    public function select(): self
+    {
+        $this->selected = true;
+        return $this;
+    }
 
 }
