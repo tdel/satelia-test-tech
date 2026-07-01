@@ -1,0 +1,35 @@
+{% extends "public/layout.html.twig" %}
+
+{% block content %}
+
+    <a href="{{ path('public_index') }}">Return to index</a>
+
+    <hr>
+
+    <table>
+        <thead>
+            <th>Animal</th>
+            <th>Score</th>
+            <th>Selected</th>
+            <th>Actions</th>
+        </thead>
+        <tbody>
+        {% for score in scores %}
+            <tr>
+                <td>{{ score.animalname }}</td>
+                <td>{{ score.score }}</td>
+                <td>{{ score.selected }}</td>
+                <td>
+                    {% if score.selected %}
+                        <a href="{{ path('public_favorite_one_unselect', {username: score.username, scoreId: score.id}) }}">Remove as favorite</a>
+                    {% else %}
+                        <a href="{{ path('public_favorite_one_select', {username: score.username, scoreId: score.id}) }}">Add as favorite</a>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+
+    </table>
+
+{% endblock %}
